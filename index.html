@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Abuse Report</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: #ffffff;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        header {
+            width: 100%;
+            background: linear-gradient(135deg, #229ED9, #1a7eb0);
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .telegram-icon {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #ffffff;
+            margin: 0;
+            font-size: 2.2em;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .container {
+            max-width: 700px;
+            width: 90%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            padding: 40px 35px;
+            margin: 30px auto;
+        }
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        label {
+            font-weight: 500;
+            margin-bottom: 6px;
+            display: block;
+            color: #1f5a8c;
+        }
+        
+        input[type="text"], input[type="email"], textarea, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: #229ED9;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(34, 158, 217, 0.2);
+        }
+        
+        .violation-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+        
+        .violation-option {
+            padding: 14px 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.05em;
+        }
+        
+        .violation-option:hover {
+            border-color: #229ED9;
+            background: #f0f8ff;
+            transform: scale(1.02);
+        }
+        
+        .violation-option.selected {
+            border-color: #229ED9;
+            background: #e6f3ff;
+            font-weight: 600;
+            box-shadow: 0 0 0 3px rgba(34, 158, 217, 0.15);
+        }
+        
+        .upload-area {
+            border: 3px dashed #ccc;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: #229ED9;
+            background: #f8fbff;
+        }
+        
+        button {
+            background: #229ED9;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #1a7eb0;
+            transform: translateY(-2px);
+        }
+        
+        .disclaimer {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            color: #856404;
+            margin-top: 30px;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        /* Admin Panel */
+        #admin-panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 2000;
+            padding: 20px;
+            overflow: auto;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #229ED9;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="telegram-icon">📬</div>
+            <h1>Telegram Abuse Report</h1>
+        </div>
+    </header>
+    
+    <div class="container">
+        <form id="reportForm">
+            <div>
+                <label for="target">Target Username / Channel / Group Link *</label>
+                <input type="text" id="target" placeholder="e.g. @username or https://t.me/..." required>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <label for="username">Your Telegram Username *</label>
+                    <input type="text" id="username" placeholder="@yourusername" required>
+                </div>
+                <div>
+                    <label for="email">Your Email Address *</label>
+                    <input type="email" id="email" placeholder="you@example.com" required>
+                </div>
+            </div>
+            
+            <div>
+                <label>What violation does this profile commit? *</label>
+                <div class="violation-options" id="violationOptions">
+                    <div class="violation-option" data-value="pornography">🔞 Pornography / Adult Content</div>
+                    <div class="violation-option" data-value="scam">💰 Scam / Fraud</div>
+                    <div class="violation-option" data-value="child-abuse">🛡️ Child Abuse / Exploitation</div>
+                    <div class="violation-option" data-value="illegal-drugs">💊 Illegal Drugs / Substance Promotion</div>
+                    <div class="violation-option" data-value="personal-details">📋 Sharing Personal Details / Doxxing</div>
+                    <div class="violation-option" data-value="impersonation">🎭 Impersonation / Fake Account</div>
+                    <div class="violation-option" data-value="violence">⚔️ Violence / Threats</div>
+                    <div class="violation-option" data-value="harassment">😠 Harassment / Bullying</div>
+                </div>
+                <input type="hidden" id="violation" required>
+            </div>
+            
+            <div>
+                <label>Upload Proof 1 (Screenshot / Video) *</label>
+                <div class="upload-area" id="upload1">
+                    <p>📎 Click or drag & drop file here</p>
+                    <input type="file" id="proof1" accept="image/*,video/*" style="display:none;">
+                </div>
+                <div id="file1-name" style="margin-top:8px; font-size:0.9em; color:#555;"></div>
+            </div>
+            
+            <div>
+                <label>Upload Proof 2 (Screenshot / Video) *</label>
+                <div class="upload-area" id="upload2">
+                    <p>📎 Click or drag & drop file here</p>
+                    <input type="file" id="proof2" accept="image/*,video/*" style="display:none;">
+                </div>
+                <div id="file2-name" style="margin-top:8px; font-size:0.9em; color:#555;"></div>
+            </div>
+            
+            <button type="submit">🚨 Send Report</button>
+        </form>
+        
+        <div class="disclaimer">
+            <strong>Disclaimer:</strong> Only submit a valid report that violates Telegram TOS. If our teams review the report and find out it didn't violate, no actions will be taken. False reports may result in your account being restricted.
+        </div>
+    </div>
+    
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <h2>✅ Report Received</h2>
+            <p>Your report has been sent for review. Our teams will review your report and take actions within 2-5 hours time. If report truly violates the TOS we will give you a feedback soon.</p>
+            <button onclick="closeModal()" style="margin-top:20px;">Close</button>
+        </div>
+    </div>
+    
+    <!-- Admin Panel -->
+    <div id="admin-panel">
+        <div class="admin-header">
+            <h2>🔑 Admin Panel - All Reports</h2>
+            <button onclick="logoutAdmin()" style="background:#dc3545; padding:10px 20px;">Logout</button>
+        </div>
+        <div id="reports-list" style="margin-top:20px;">
+            <!-- Reports populated by JS -->
+        </div>
+    </div>
+    
+    <script>
+        // Violation selection with enhanced emojis
+        const options = document.querySelectorAll('.violation-option');
+        const violationInput = document.getElementById('violation');
+        
+        options.forEach(option => {
+            option.addEventListener('click', () => {
+                options.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                violationInput.value = option.dataset.value;
+            });
+        });
+        
+        // Upload handling
+        function setupUpload(uploadId, fileNameId, inputId) {
+            const uploadArea = document.getElementById(uploadId);
+            const fileInput = document.getElementById(inputId);
+            const nameDisplay = document.getElementById(fileNameId);
+            
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files.length > 0) {
+                    nameDisplay.textContent = '✅ ' + fileInput.files[0].name;
+                }
+            });
+        }
+        
+        setupUpload('upload1', 'file1-name', 'proof1');
+        setupUpload('upload2', 'file2-name', 'proof2');
+        
+        // Form submission
+        document.getElementById('reportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const target = document.getElementById('target').value;
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const violation = document.getElementById('violation').value;
+            
+            if (!violation) {
+                alert("Please select a violation type.");
+                return;
+            }
+            
+            // Store report in localStorage for admin
+            let reports = JSON.parse(localStorage.getItem('telegramReports')) || [];
+            reports.push({
+                timestamp: new Date().toLocaleString(),
+                target: target,
+                username: username,
+                email: email,
+                violation: violation,
+                proof1: document.getElementById('proof1').files[0] ? document.getElementById('proof1').files[0].name : 'No file',
+                proof2: document.getElementById('proof2').files[0] ? document.getElementById('proof2').files[0].name : 'No file'
+            });
+            localStorage.setItem('telegramReports', JSON.stringify(reports));
+            
+            // Show success modal
+            document.getElementById('successModal').style.display = 'flex';
+        });
+        
+        function closeModal() {
+            document.getElementById('successModal').style.display = 'none';
+            // Reset form
+            document.getElementById('reportForm').reset();
+            document.querySelectorAll('.violation-option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById('file1-name').textContent = '';
+            document.getElementById('file2-name').textContent = '';
+        }
+        
+        // Admin Panel Access
+        function showAdminPanel() {
+            const pass = prompt("🔑 Enter Admin Password:");
+            if (pass === "ozaixb4n") {
+                document.getElementById('admin-panel').style.display = 'block';
+                loadReports();
+            } else {
+                alert("❌ Incorrect password.");
+            }
+        }
+        
+        function loadReports() {
+            const reports = JSON.parse(localStorage.getItem('telegramReports')) || [];
+            const container = document.getElementById('reports-list');
+            container.innerHTML = '';
+            
+            if (reports.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#666;">No reports submitted yet.</p>';
+                return;
+            }
+            
+            reports.forEach((report, index) => {
+                const div = document.createElement('div');
+                div.style.border = '1px solid #ddd';
+                div.style.padding = '18px';
+                div.style.marginBottom = '15px';
+                div.style.borderRadius = '8px';
+                div.innerHTML = `
+                    <strong>Report #${index+1}</strong> - ${report.timestamp}<br>
+                    <strong>Target:</strong> ${report.target}<br>
+                    <strong>Reporter:</strong> \( {report.username} ( \){report.email})<br>
+                    <strong>Violation:</strong> ${report.violation.toUpperCase()}<br>
+                    <strong>Proof 1:</strong> ${report.proof1}<br>
+                    <strong>Proof 2:</strong> ${report.proof2}
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function logoutAdmin() {
+            document.getElementById('admin-panel').style.display = 'none';
+        }
+        
+        // Keyboard shortcut for admin (Ctrl + Shift + A)
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+                showAdminPanel();
+            }
+        });
+        
+        // Initial message
+        console.log("%cTelegram Abuse Report system updated with fitting emojis. Ready for use.", "color: #229ED9; font-weight: bold");
+    </script>
+    
+    <footer style="margin-top: auto; padding: 20px; color: #777; font-size: 0.9em; text-align: center;">
+        This is a simulated report tool for demonstration purposes only.
+    </footer>
+</body>
+</html>
